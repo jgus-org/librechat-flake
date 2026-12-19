@@ -36,7 +36,6 @@
           inherit self system;
         };
 
-        # Forked from nixpkgs pkgs/by-name/li/librechat/package.nix (the two patches are copied verbatim). Kept deliberately close to upstream so re-syncing on a future nixpkgs bump is a diff, not a rewrite.
         librechat = pkgs.buildNpmPackage (finalAttrs: {
           inherit version;
           inherit npmDepsHash;
@@ -53,15 +52,14 @@
             pkgs.pkg-config
             pkgs.node-gyp
           ];
-          # Default nodejs builds 0.8.8; 0.8.7 and 0.8.6 fail their build at the npm cleanup step.
+          # nodejs_22 is required: older defaults fail at the npm cleanup step.
           nodejs = pkgs.nodejs_22;
           npmBuildScript = "frontend";
           npmDepsFetcherVersion = 2;
           npmPruneFlags = [ "--production" ];
           patches = [
-            # buildNpmPackage uses `npm pack`, which honours package.json `files`; LibreChat doesn't set it, so add the paths we need (and a `bin` for the auto-generated wrapper).
+            # npm pack honors package.json `files`; LibreChat does not set it.
             ./0001-npm-pack.patch
-            # Uploads default to the (immutable) package dir; make them relative to cwd instead.
             ./0002-upload-paths.patch
           ];
           pname = "librechat";
@@ -86,7 +84,7 @@
 
         update-version = flake-lib.lib.mkUpdateVersion {
           inherit pkgs source;
-          # fetcherVersion 2 must match npmDepsFetcherVersion above (it changes the hash).
+          # fetcherVersion must match npmDepsFetcherVersion above (it changes the hash).
           artifactHook = flake-lib.lib.mkJsDepsHook {
             inherit pkgs;
             fetcherVersion = 2;
