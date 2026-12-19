@@ -36,6 +36,7 @@
           inherit self system;
         };
 
+        # Synced from nixpkgs' librechat package; keep its patches in step.
         librechat = pkgs.buildNpmPackage (finalAttrs: {
           inherit version;
           inherit npmDepsHash;
